@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Side panel: 1dp border on the left, like a desktop browser's side panel -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><solid android:color="@color/surface0" /></shape></item>
+    <item android:left="1dp"><shape><solid android:color="@color/mantle" /></shape></item>
+</layer-list>

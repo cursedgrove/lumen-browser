@@ -9,10 +9,11 @@
     <LinearLayout
         android:id="@+id/tabBar"
         android:layout_width="match_parent"
-        android:layout_height="42dp"
+        android:layout_height="40dp"
         android:background="@color/crust"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:gravity="bottom"
+        android:orientation="horizontal"
+        android:paddingStart="8dp">
 
         <HorizontalScrollView
             android:id="@+id/tabScroll"
@@ -25,22 +26,16 @@
                 android:id="@+id/tabStrip"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
-                android:gravity="center_vertical"
+                android:gravity="bottom"
                 android:orientation="horizontal" />
         </HorizontalScrollView>
-
-        <ImageButton
-            android:id="@+id/btnNewTab"
-            style="@style/ToolButton"
-            android:contentDescription="New tab"
-            android:src="@drawable/ic_add" />
     </LinearLayout>
 
     <!-- Toolbar -->
     <LinearLayout
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="54dp"
+        android:layout_height="42dp"
         android:background="@color/mantle"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -59,7 +54,7 @@
         <EditText
             android:id="@+id/urlBar"
             android:layout_width="0dp"
-            android:layout_height="40dp"
+            android:layout_height="32dp"
             android:layout_marginStart="6dp"
             android:layout_marginEnd="6dp"
             android:layout_weight="1"
@@ -74,7 +69,7 @@
             android:singleLine="true"
             android:textColor="@color/text"
             android:textColorHint="@color/overlay"
-            android:textSize="15sp" />
+            android:textSize="14sp" />
 
         <ImageButton android:id="@+id/btnStar" style="@style/ToolButton"
             android:contentDescription="Bookmark" android:src="@drawable/ic_star" />
@@ -96,6 +91,23 @@
         <ImageButton android:id="@+id/btnMenu" style="@style/ToolButton"
             android:contentDescription="Menu" android:src="@drawable/ic_more" />
     </LinearLayout>
+
+    <!-- Bookmarks bar (filled in code) -->
+    <HorizontalScrollView
+        android:id="@+id/bookmarksScroll"
+        android:layout_width="match_parent"
+        android:layout_height="30dp"
+        android:background="@color/mantle"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/bookmarksBar"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="8dp" />
+    </HorizontalScrollView>
 
     <ProgressBar
         android:id="@+id/progress"
@@ -124,17 +136,12 @@
             android:id="@+id/claudePanel"
             android:layout_width="460dp"
             android:layout_height="match_parent"
-            android:background="@color/mantle"
+            android:background="@drawable/panel_bg"
             android:orientation="vertical">
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/surface0" />
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
+                android:layout_height="36dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="14dp">
@@ -145,7 +152,7 @@
                     android:layout_weight="1"
                     android:text="Claude"
                     android:textColor="@color/peach"
-                    android:textSize="15sp"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <TextView android:id="@+id/btnClaudeNew" style="@style/PanelText"
@@ -153,7 +160,6 @@
                 <TextView android:id="@+id/btnClaudeWide" style="@style/PanelText"
                     android:text="Wider" />
                 <ImageButton android:id="@+id/btnClaudeClose" style="@style/ToolButton"
-                    android:layout_width="40dp" android:layout_height="40dp"
                     android:contentDescription="Close Claude panel"
                     android:src="@drawable/ic_close" />
             </LinearLayout>

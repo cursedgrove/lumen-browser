@@ -140,6 +140,7 @@ class MainActivity : Activity() {
 
     private fun startBrowsing() {
         setUpClaudePanel()
+        renderBookmarks()
 
         val launchUrl = intent?.data?.toString()
         val saved = store.savedTabs
@@ -211,13 +212,13 @@ class MainActivity : Activity() {
             if (t.progress < 100) t.session.stop() else t.session.reload()
         }
         findViewById<View>(R.id.btnHome).setOnClickListener { load(store.home) }
-        findViewById<View>(R.id.btnNewTab).setOnClickListener { openTab(store.home) }
         btnStar.setOnClickListener {
             val t = currentTab ?: return@setOnClickListener
             if (!t.url.startsWith("http")) return@setOnClickListener
             val added = store.toggleBookmark(t.title, t.url)
             toast(if (added) "Bookmarked" else "Bookmark removed")
             updateToolbar()
+            renderBookmarks()
         }
         findViewById<View>(R.id.btnExtensions).setOnClickListener { showAddonsManager() }
         findViewById<View>(R.id.btnSend).setOnClickListener { sendToClaude() }
@@ -256,30 +257,67 @@ class MainActivity : Activity() {
         )
     }
 
+    /** Desktop-style bookmarks bar under the toolbar. */
+    private fun renderBookmarks() {
+        val bar = findViewById<LinearLayout>(R.id.bookmarksBar)
+        bar.removeAllViews()
+        val list = store.bookmarks()
+        if (list.isEmpty()) {
+            bar.addView(TextView(this).apply {
+                text = "Bookmarks you star appear here"
+                setTextColor(getColor(R.color.overlay))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                setPadding(dp(6), 0, dp(6), 0)
+            })
+            return
+        }
+        list.forEach { b ->
+            bar.addView(TextView(this).apply {
+                text = "★  " + b.title
+                maxWidth = dp(180)
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                setTextColor(getColor(R.color.subtext))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                setPadding(dp(10), dp(4), dp(10), dp(4))
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(6).toFloat()
+                    setColor(0)
+                }
+                setOnClickListener { load(b.url) }
+                setOnLongClickListener {
+                    store.removeBookmark(b.url); renderBookmarks(); updateToolbar()
+                    toast("Removed ${b.title}"); true
+                }
+            })
+        }
+    }
+
     private fun renderTabs() {
         tabStrip.removeAllViews()
         tabs.forEachIndexed { i, tab ->
             val active = i == current
+            // Desktop-style tab: fixed width, rounded top corners, the active tab
+            // shares the toolbar's color so it looks joined to it.
+            val r = dp(8).toFloat()
             val chip = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(12), 0, dp(2), 0)
                 background = GradientDrawable().apply {
-                    cornerRadius = dp(8).toFloat()
-                    setColor(getColor(if (active) R.color.surface0 else R.color.mantle))
+                    cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
+                    setColor(getColor(if (active) R.color.mantle else R.color.crust))
                 }
-                layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, dp(32)
-                ).apply { marginStart = dp(4) }
+                layoutParams = LinearLayout.LayoutParams(dp(220), dp(34))
                 setOnClickListener { selectTab(i) }
             }
             chip.addView(TextView(this).apply {
                 text = tab.title.ifBlank { tab.url.ifBlank { "New tab" } }
-                maxWidth = dp(190)
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
                 setTextColor(getColor(if (active) R.color.text else R.color.subtext))
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             })
             chip.addView(TextView(this).apply {
                 text = "✕"
@@ -289,7 +327,25 @@ class MainActivity : Activity() {
                 setOnClickListener { closeTab(i) }
             })
             tabStrip.addView(chip)
+            // Thin divider between inactive tabs, like desktop browsers.
+            if (!active && i + 1 != current && i != tabs.size - 1) {
+                tabStrip.addView(View(this).apply {
+                    setBackgroundColor(getColor(R.color.surface0))
+                    layoutParams = LinearLayout.LayoutParams(dp(1), dp(18)).apply { bottomMargin = dp(8) }
+                })
+            }
         }
+        // "+" sits right after the last tab.
+        tabStrip.addView(ImageButton(this).apply {
+            setImageResource(R.drawable.ic_add)
+            imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.subtext))
+            setBackgroundColor(0)
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            contentDescription = "New tab"
+            layoutParams = LinearLayout.LayoutParams(dp(34), dp(34))
+            setOnClickListener { openTab(store.home) }
+        })
         if (current >= 0) tabStrip.post {
             tabStrip.getChildAt(current)?.let { tabScroll.smoothScrollTo(it.left - dp(40), 0) }
         }
@@ -510,6 +566,7 @@ class MainActivity : Activity() {
         val v = if (on) View.GONE else View.VISIBLE
         tabBar.visibility = v
         toolbar.visibility = v
+        findViewById<View>(R.id.bookmarksScroll).visibility = v
         progress.visibility = if (on) View.GONE else View.INVISIBLE
         claudePanel.visibility = if (on || !store.claudeOpen) View.GONE else View.VISIBLE
         if (!on) updateToolbar()
@@ -1018,7 +1075,9 @@ class MainActivity : Activity() {
         if (allowRemove) {
             b.setNeutralButton("Remove one…") { _, _ ->
                 AlertDialog.Builder(this).setTitle("Remove bookmark")
-                    .setItems(labels) { _, which -> store.removeBookmark(entries[which].url); updateToolbar() }
+                    .setItems(labels) { _, which ->
+                        store.removeBookmark(entries[which].url); updateToolbar(); renderBookmarks()
+                    }
                     .show()
             }
         } else {
