@@ -3,6 +3,9 @@ name: Screenshot
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   screenshot:
     runs-on: ubuntu-latest
@@ -53,3 +56,17 @@ jobs:
           path: |
             lumen-screenshot.png
             logcat.txt
+
+      - name: Save screenshot to the screenshots branch
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp lumen-screenshot.png logcat.txt /tmp/out/ 2>/dev/null || true
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan screenshots
+          git rm -rf -q . || true
+          rm -rf app gradle .github
+          cp /tmp/out/* .
+          git add lumen-screenshot.png logcat.txt
+          git commit -m "Screenshot from run ${{ github.run_number }}"
+          git push -f origin screenshots
