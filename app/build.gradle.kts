@@ -1,13 +1,10 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
 }
 
 android {
     namespace = "com.lumen.browser"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.lumen.browser"
@@ -38,12 +35,7 @@ android {
     }
 }
 
-kotlin {
-    compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
-}
-
 dependencies {
-    // Latest stable GeckoView release. Pin to an exact version later if you want
-    // reproducible builds, e.g. "org.mozilla.geckoview:geckoview:<version>".
-    implementation("org.mozilla.geckoview:geckoview:+")
+    // GeckoView 161 (Firefox 161 engine). Bump this to pick up security updates.
+    implementation("org.mozilla.geckoview:geckoview:161.0.20261118180411")
 }
