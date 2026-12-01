@@ -1,0 +1,18 @@
+{
+  "manifest_version": 2,
+  "name": "Lumen Bridge",
+  "version": "1.0",
+  "description": "Built-in helper: lets Lumen read your text selection and hand it to the Claude panel.",
+  "browser_specific_settings": {
+    "gecko": { "id": "bridge@lumen.browser" }
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "permissions": ["nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons"]
+}
