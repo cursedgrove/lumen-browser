@@ -14,7 +14,9 @@ android {
         versionName = "1.0"
 
         // Quest headsets are 64-bit ARM only; this keeps the APK much smaller.
-        ndk { abiFilters += listOf("arm64-v8a") }
+        // Override with -Pabis=x86_64 to build for an emulator (used for screenshots).
+        val abis = (project.findProperty("abis") as String?)?.split(",") ?: listOf("arm64-v8a")
+        ndk { abiFilters += abis }
     }
 
     buildTypes {
